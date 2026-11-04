@@ -45,11 +45,13 @@ HIST_STAMPS="yyyy-mm-dd"
 
 source "$HOME/.zinit/bin/zinit.zsh"
 
+# zsh-z (提供 z 命令) 同步加载，放在 zinit 之后最靠前的位置。
+# 同步加载仅需 ~15ms；原来的 wait="0" 是异步 turbo，会让 prompt 先出现、
+# z 稍后才可用，赶在加载完成前敲 z 会报 command not found。
+zinit ice lucid atload="zshz >/dev/null"
+zinit light agkozak/zsh-z
 
 zinit lucid for OMZ::lib/key-bindings.zsh
-
-zinit ice wait="0" lucid atload="zshz >/dev/null"
-zinit light agkozak/zsh-z
 zinit wait lucid for \
     OMZ::lib/git.zsh \
     OMZ::lib/clipboard.zsh \
@@ -144,6 +146,8 @@ case "$(uname -s)" in
         alias -s bash=bash
         alias -s md="open -a Typora"
         alias -s pdf="_outTerminal evince"
+        # 单引号：$(...) 在调用时才展开，避免每次启动都执行 aerospace 子进程
+        alias window_move_to_p4='aerospace move-node-to-workspace $(aerospace list-workspaces --monitor focused | sed -n 4p)'
         ;;
 esac
 
@@ -285,3 +289,12 @@ export ANDROID_HOME=~/Library/Android/sdk
 export ANDROID_SDK_ROOT=~/Library/Android/sdk
 export PATH=~/.local/bin:$PATH
 export PATH="~/.airbuild/bin":$PATH
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="$HOME/.sdkman"
+# 原来 source sdkman-init.sh 会扫描 460MB 目录，冷启动约 650ms。
+# 只有一个 java 候选且不切版本，直接用等价的环境变量替代。
+# 需要 sdk 命令切版本时把下面一行换回：
+# [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+export JAVA_HOME="$SDKMAN_DIR/candidates/java/current"
+export PATH="$JAVA_HOME/bin:$PATH"
